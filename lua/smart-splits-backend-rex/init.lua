@@ -10,8 +10,6 @@ end
 
 function M.detect()
   return options.enable
-    and type(vim.env.REX_SESSION) == "string"
-    and vim.env.REX_SESSION ~= ""
     and type(vim.env.REX_BLOCK) == "string"
     and vim.env.REX_BLOCK ~= ""
     and vim.fn.executable("rex") == 1
@@ -44,7 +42,7 @@ function M.health()
   if M.detect() then
     vim.health.ok("Rex environment and CLI found (server availability checked on use)")
   else
-    vim.health.warn("Rex requires REX_SESSION, REX_BLOCK, and rex on PATH")
+    vim.health.warn("Rex requires REX_BLOCK and rex on PATH")
   end
 end
 

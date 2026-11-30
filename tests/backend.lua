@@ -5,7 +5,7 @@ vim.opt.rtp:prepend(root)
 local original_system = vim.system
 local original_executable = vim.fn.executable
 local queue, calls = {}, {}
-vim.env.REX_SESSION, vim.env.REX_BLOCK = "session:test", "block:a"
+vim.env.REX_BLOCK = "block:a"
 vim.fn.executable = function(name)
   return name == "rex" and 1 or original_executable(name)
 end
@@ -89,7 +89,7 @@ for _, direction in ipairs({ "left", "right", "up", "down" }) do
     assert(backend.move(direction, { at_edge = edge, unknown = true }))
     local request = vim.json.decode(calls[2][#calls[2]])
     assert(request.direction == direction and request.wrap == (edge == "wrap"))
-    assert(calls[2][8] == "session:test", "explicit session target required")
+    assert(calls[2][7] == "session.focus_direction", "session must come from REX_BLOCK, not -s")
     assert(#queue == 0)
   end
   reset({ view(), { revision = 10 } })
@@ -148,7 +148,7 @@ for _, axis in ipairs({ "horizontal", "vertical" }) do
       assert(request.direction == axis)
       assert(math.abs(request.ratio - (i == 1 and 0.4 or 0.6)) < 1e-9, "cell count/sign mismatch")
       assert(request.before_block_id == "block:a" and request.after_block_id == "block:b")
-      assert(calls[2][10] == block, "size query must target Neovim's pane")
+      assert(calls[2][7] == "-b" and calls[2][8] == block, "size query must target Neovim's pane")
       assert(#queue == 0)
     end
   end

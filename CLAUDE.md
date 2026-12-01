@@ -5,7 +5,7 @@ A Rex backend for smart-splits.nvim v3 (backend protocol 3.0.0). See `README.md`
 ## Layout
 
 - `lua/smart-splits-backend-rex/init.lua`: the protocol surface: `name`, `protocol_version`, `setup`, `detect`, `move`, `resize`, `health`, plus the non-protocol `cycle`.
-- `lua/smart-splits-backend-rex/rex.lua`: everything that talks to Rex, through `rex --autostart=false --timeout … api call …` (Rex resolves the session from `$REX_BLOCK`) via `vim.system`.
+- `lua/smart-splits-backend-rex/rex.lua`: everything that talks to Rex, through `rex --autostart=false --timeout … api call -s "$REX_BLOCK" …` for session methods and `rex block call -b "$REX_BLOCK" …` for pane size via `vim.system`.
 - `lua/smart-splits-backend-rex/layout.lua`: pure helpers over `session.view` layout trees.
 - `rex/smart-splits-backend-rex.lua`: the Rex half, for Rex's server Lua (gopher-lua, Lua 5.1, the `rex` global): `setup`, and `focus`/`resize`/`cycle` handlers to bind. Keep it plain Lua 5.1 with no Neovim APIs.
 - `tests/backend.lua`: mocks `vim.system`, so it needs no Rex server, and runs smart-splits' protocol suite when `SMART_SPLITS_PATH` or an installed smart-splits.nvim is available. `tests/rex.lua` covers the Rex half with a stubbed `rex` global (it uses `dofile`, since `require` under `nvim -l` would find the Neovim module of the same name). `tests/live.lua` with `tests/test_live.py` is the opt-in test against a running Rex server.

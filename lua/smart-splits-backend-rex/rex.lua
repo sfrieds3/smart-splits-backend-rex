@@ -18,10 +18,11 @@ local function run(args, options)
 end
 
 local function api(method, args, options)
-  return run({ "api", "call", method, vim.json.encode(args or vim.empty_dict()) }, options)
+  -- Raw API calls don't infer a session; -s accepts a block ID as a session selector.
+  return run({ "api", "call", "-s", vim.env.REX_BLOCK, method, vim.json.encode(args or vim.empty_dict()) }, options)
 end
 
--- Rex resolves the session from REX_BLOCK. focus_direction is session-scoped, so never move a different window/pane
+-- focus_direction is session-scoped, so never move a different window/pane
 -- when an old Neovim instance receives a remote command.
 local function context(options)
   local view = api("session.view", nil, options)

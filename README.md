@@ -12,7 +12,7 @@ smart-splits v3 moved every multiplexer out into its own plugin, built against i
 ## Requirements
 
 - Neovim 0.11 or newer and smart-splits.nvim v3
-- Rex, with `rex` on Neovim's `PATH`. Rex sets `REX_SESSION` and `REX_BLOCK` in the panes it starts, and adds `rex` to their `PATH`.
+- Rex, with `rex` on Neovim's `PATH`. Rex sets `REX_BLOCK` in the panes it starts, and adds `rex` to their `PATH`.
 
 ## Install
 
@@ -113,7 +113,7 @@ splits.setup({
 - **Swapping buffers:** this stays inside Neovim, because the protocol has no hook for swapping panes.
 - **Only its own pane:** the backend acts only when Rex's active window has this Neovim's pane focused. A command from an older Neovim instance can't move focus somewhere else.
 - **Never stalls:** the backend never starts a Rex server. Each `rex` call is bounded by `timeout_ms`, and any failure returns `false`, so smart-splits falls back to plain window movement.
-- **Detection:** `detect()` checks for `REX_SESSION`, `REX_BLOCK` and `rex` on `PATH` without running anything. `:checkhealth smart-splits` reports the result.
+- **Detection:** `detect()` checks for `REX_BLOCK` and `rex` on `PATH` without running anything. `:checkhealth smart-splits` reports the result.
 
 ### Cycling
 
@@ -137,7 +137,7 @@ require("smart-splits-backend-rex").setup({
 
 ## Troubleshooting
 
-- **The keys never leave Neovim.** Check `:checkhealth smart-splits`: Neovim needs `REX_SESSION`, `REX_BLOCK` and `rex` on its `PATH`. Inside tmux, the tmux backend wins if it's listed first.
+- **The keys never leave Neovim.** Check `:checkhealth smart-splits`: Neovim needs `REX_BLOCK` and `rex` on its `PATH`. Inside tmux, the tmux backend wins if it's listed first.
 - **The keys never reach Neovim.** The Rex handler doesn't recognise the program. `rex block call process` shows how it appears in the pane's process list; add a wrapper's name with `setup({ passthrough = { … } })`.
 - **Over SSH.** The Rex handlers pass the keys to SSH, but a remote Neovim has no local Rex, so it can only move between its own windows or a multiplexer on the remote side.
 

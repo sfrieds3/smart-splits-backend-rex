@@ -32,8 +32,9 @@ class RexBackendLiveTest(unittest.TestCase):
                  })], capture_output=True, text=True, check=True, timeout=10,
             )
             self.assertEqual(json.loads(written.stdout)["bytes_written"], 8)
-            env = dict(os.environ, REX_SESSION=session_id, REX_TEST_SESSION=session_id,
-                       REX_BLOCK=session["initial_windows"][0]["block_ids"][0])
+            block_id = session["initial_windows"][0]["block_ids"][0]
+            env = dict(os.environ, REX_BLOCK=block_id, REX_TEST_BLOCK=block_id)
+            env.pop("REX_SESSION", None)
             for key in ("TMUX", "TMUX_PANE", "REX_CLIENT"):
                 env.pop(key, None)
             result = subprocess.run(

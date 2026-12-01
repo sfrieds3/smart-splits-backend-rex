@@ -1,5 +1,5 @@
 -- Only run through tests/test_live.py, which owns an isolated session.
-assert(vim.env.REX_TEST_SESSION == vim.env.REX_SESSION, "isolated Rex test session required")
+assert(vim.env.REX_TEST_BLOCK == vim.env.REX_BLOCK, "isolated Rex test session required")
 vim.opt.rtp:prepend(vim.fn.getcwd())
 local backend = require("smart-splits-backend-rex")
 local function api(method, args)
@@ -9,8 +9,6 @@ local function api(method, args)
       "--autostart=false",
       "api",
       "call",
-      "-s",
-      vim.env.REX_SESSION,
       method,
       vim.json.encode(args or vim.empty_dict()),
     }, { text = true })

@@ -18,10 +18,10 @@ local function run(args, options)
 end
 
 local function api(method, args, options)
-  return run({ "api", "call", "-s", vim.env.REX_SESSION, method, vim.json.encode(args or vim.empty_dict()) }, options)
+  return run({ "api", "call", method, vim.json.encode(args or vim.empty_dict()) }, options)
 end
 
--- focus_direction is session-scoped, so never move a different window/pane
+-- Rex resolves the session from REX_BLOCK. focus_direction is session-scoped, so never move a different window/pane
 -- when an old Neovim instance receives a remote command.
 local function context(options)
   local view = api("session.view", nil, options)
@@ -106,7 +106,7 @@ function M.resize(direction, opts, options)
   end
   for _, node in ipairs(path) do
     if node.split.direction == axis then
-      local size = run({ "block", "call", "-s", vim.env.REX_SESSION, "-b", vim.env.REX_BLOCK, "size", "{}" }, options)
+      local size = run({ "block", "call", "-b", vim.env.REX_BLOCK, "size", "{}" }, options)
       local dimension = axis == "horizontal" and 3 or 4
       local cells = size and (axis == "horizontal" and size.columns or size.rows)
       if type(cells) ~= "number" or cells <= 0 or not leaf.rect or not node.rect or node.rect[dimension] <= 0 then

@@ -9,6 +9,8 @@ local function api(method, args)
       "--autostart=false",
       "api",
       "call",
+      "-s",
+      vim.env.REX_TEST_BLOCK,
       method,
       vim.json.encode(args or vim.empty_dict()),
     }, { text = true })

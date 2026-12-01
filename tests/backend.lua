@@ -6,6 +6,7 @@ local original_system = vim.system
 local original_executable = vim.fn.executable
 local queue, calls = {}, {}
 vim.env.REX_BLOCK = "block:a"
+vim.env.REX_SESSION = nil
 vim.fn.executable = function(name)
   return name == "rex" and 1 or original_executable(name)
 end
@@ -13,6 +14,12 @@ vim.system = function(argv)
   calls[#calls + 1] = argv
   assert(argv[1] == "rex" and argv[2] == "--autostart=false")
   assert(argv[3] == "--timeout" and argv[4] == "500ms")
+  if argv[5] == "api" then
+    assert(
+      argv[6] == "call" and argv[7] == "-s" and argv[8] == vim.env.REX_BLOCK,
+      "session API calls must use -s REX_BLOCK"
+    )
+  end
   local response = table.remove(queue, 1)
   assert(response, "unexpected Rex call: " .. table.concat(argv, " "))
   if response.spawn_error then
@@ -89,7 +96,7 @@ for _, direction in ipairs({ "left", "right", "up", "down" }) do
     assert(backend.move(direction, { at_edge = edge, unknown = true }))
     local request = vim.json.decode(calls[2][#calls[2]])
     assert(request.direction == direction and request.wrap == (edge == "wrap"))
-    assert(calls[2][7] == "session.focus_direction", "session must come from REX_BLOCK, not -s")
+    assert(calls[2][9] == "session.focus_direction")
     assert(#queue == 0)
   end
   reset({ view(), { revision = 10 } })
